@@ -75,9 +75,65 @@ In order to implement deferred cancellation, a “cancellable” pend (OsSemapho
 For instance, if the target OS supports TLS but only allows a single TLS value, this single value could contain a pointer to a structure that contains multiple TLS values. The PTE distribution includes a helper file to implement this functionality (/platform/helper/tls-helper.c). See the DSP/BIOS port for an example of using tls-helper.c.
 
 
-##Mutexes
+## Mutexes
 Mutexes are only included as an optimization as some OS's mutex operation is much faster than semaphore operations. If the target OS does not support mutexes, they can easily be implemented using semaphores.
 
 
+## Atomic operations
+`OsAtomicExchange, OsAtomicCompareExchange, OsAtomicExchangeIncrement, OsAtomicDecrement, OsAtomicIncrement`
+
+The PTE library requires five atomic operations to be supplied by the OSAL. Macros are used in case the target platform supports direct assembly instructions to perform some or all of these operations. However, under most OS's these macros will simply refer to functions that disable interrupts and then perform the required operations.
+
+## Thread local storage
+`OsTlsInit, OsTlsAlloc, OsTlsFree, OsTlsSetValue, OsTlsGetValue`
+
+The OSAL must be able to allocate and free TLS keys, and retrieve thread specific data. If the target OS does not support this level of TLS functionality, but does have limited TLS support, it is possible to emulate the behavior required by the PTE library.
+
+For instance, if the target OS supports TLS but only allows a single TLS value, this single value could contain a pointer to a structure that contains multiple TLS values. The PTE distribution includes a helper file to implement this functionality (/platform/helper/tls-helper.c). See the DSP/BIOS port for an example of using tls-helper.c.
+
+If the OS contains no TLS support, it might still be possible to emulate TLS functionality. See the PSP-OS port for an example of how this can be accomplished. Be warned – it is not a pretty solution, but it works.
+
+It is important to note that TLS functionality is required by the PTE library – it is used for more than just the pthread TLS functions, but is used extensively throughout the library.
+
+One potentially tricky issue with TLS is how to handle the case of when pthread TLS functions are called from non-pthread threads (i.e. pure native threads that were not created through pthread_create). Technically, according to the pthread spec, this should work. However, it is problematic in that OsTlsInit would not have been called for that thread, since it is called in response to pthread_create(). Different ports handle this differently – see the notes for a particular ports.
+
+## Miscellaneous Functionality
+`ftime`
+
+Since pthreads uses absolute time for timeouts, the PTE library requires the OS to supply the current time. Note that this does not have to be the actual world time, but can be an internal timebase (for example, since the unit started up). However, the time source should be the same one that the caller to pthread would use.
 
 
+## Types and Constants
+The OSAL layer must declare a number of types and constants.
+The following types must be defined to map to the appropriate OS constructs:
+
+`OsThreadHandle
+
+OsSemaphoreHandle
+
+OsMutexHandle`
+
+
+
+The following constants must be defined:
+
+`OS_DEFAULT_PRIO – default priority for a created thread.
+
+OS_MIN_PRIO – minimum thread priority.
+
+OS_MAX_PRIO – maximum thread priority.
+
+OS_MAX_SIMUL_THREADS – maximum number of threads that may be active simultaneously.`
+
+Each port must also include a file, pte_types.h, that defines all of the following types. This may be done by explicitly typedef'ing the structure (for OS's that do not natively support the type) or simply by including the appropriate header file:
+
+`pid_t
+
+struct timespec
+
+mode_t
+
+struct timeb`
+
+### File structure
+The OSAL layer must include a file named pte_osal.h. This file must include pte_generic_osal.h as well as the platform specific header file (e.g. dspbios_osal.h).
