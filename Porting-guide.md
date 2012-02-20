@@ -1,4 +1,3 @@
-
 The PTE library consists of both a platform independent component, which contains the bulk of the pthreads functionality, and a platform specific component which connects the platform independent component to the underlying OS. Naturally, the platform specific layer is the only layer that needs to be modified when porting PTE.
 
 The OS adaptation layer (OSAL) must provide the following functionality:
@@ -34,3 +33,51 @@ Alternatively, if a detached thread exits, thread resource deallocation and thre
 `OsThreadSetPriority, OsThreadGetPriority, OsThreadGetMaxPriority, OsThreadGetMinPriority`
 
 The OSAL provides the upper and lower bounds of it's priority range when OsThreadGetMaxPriority and OsThreadGetMinPriority are called. The PTE library will ensure that all priorities passed to the OSAL (e.g. through OsThreadCreate) are within these bounds.
+
+###Thread Cancellation
+`OsThreadCancel, OsThreadCheckCancel`
+
+Currently, the PTE library only supports deferred cancellation (see PTE notes). While the PTE library handles most of the complexities of cancellation, there are three hooks required from the OSAL. When OsThreadCancel is called, it must cause OsSemaphorePendCancellable and OsThreadWaitForEnd to return (this function is used by the PTE library to implement pthread cancellation points). Since most embedded OS's do not support this kind of functionality, it can be implemented using semaphores (see DSP/BIOS and PSP-OS ports). OsThreadCheckCancel simply returns whether OsThreadCancel has been called for this thread.
+
+### Miscellaneous Thread Functionality
+`OsThreadGetHandle, OsThreadSleep, OsThreadGetMaxPriority, OsThreadGetMinPriority, OsThreadGetDefaultPriority`
+
+## Semaphores
+`OsSemaphoreCreate, OsSemaphoreDelete, OsSemaphorePend, OsSemaphorePort`
+
+This basic semaphore functionality should map directly to almost all embedded OS's.
+
+
+`OsSemaphoreCancellablePend`
+In order to implement deferred cancellation, a “cancellable” pend (OsSemaphorePendCancellable) must also be supported. As discussed above, OsSemaphorePendCancellable must return when OsThreadCancel has been called on the thread that is currently pending, regardless of whether the semaphore has been posted to or not. The way that this is implemented in other ports (e.g. DSP/BIOS and PSP-OS) is to use an additional semaphore, and then poll on both semaphores, as shown in the pseudo-code below:
+`loop forever:
+
+   poll main semaphore
+
+   if semaphore was posted to, return OK
+
+   else
+
+     check timeout
+
+     if timeout has expired, return 'timed out'
+
+     else
+
+       poll cancellation semaphore
+
+       if cancellation semaphore has been posted to, return 'canceled'
+
+       else
+
+        sleep for small amount of time`
+
+For instance, if the target OS supports TLS but only allows a single TLS value, this single value could contain a pointer to a structure that contains multiple TLS values. The PTE distribution includes a helper file to implement this functionality (/platform/helper/tls-helper.c). See the DSP/BIOS port for an example of using tls-helper.c.
+
+
+##Mutexes
+Mutexes are only included as an optimization as some OS's mutex operation is much faster than semaphore operations. If the target OS does not support mutexes, they can easily be implemented using semaphores.
+
+
+
+
