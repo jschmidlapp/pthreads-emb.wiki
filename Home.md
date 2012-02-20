@@ -7,8 +7,13 @@ Currently, PTE has been ported to Texas Instrument's DSP/BIOS and Sony's PSP OS.
 PTE is based heavily on Pthreads Win32, and implementation of pthreads for Windows. 
 
 [[Documentation]]
+
 [[User's Manual]]
+
 [[Porting Guide]]
+
 [[Notes on DSP/BIOS port]]
+
 [[Notes on PSP OS port]]
+
 [[OS abstraction layer API]]
