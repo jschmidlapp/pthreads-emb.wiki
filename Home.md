@@ -1,3 +1,5 @@
+# POSIX Threads for embedded systems (PTE)
+
 PTE is an open source implementation of the [POSIX API](http://www.unix.org/version3/ieee_std.html) for multithreaded applications (pthreads).  It is intended to be used to provide a pthreads API for embedded operating systems that do not natively provide a pthreads API. PTE is designed to be easily portable to such operating systems and only relies on basic primitives (e.g. semaphores) that are widely supported on most embedded operating systems.
 
 Currently, PTE has been ported to Texas Instrument's DSP/BIOS and Sony's PSP OS.
