@@ -135,5 +135,5 @@ mode_t
 
 struct timeb`
 
-### File structure
+## File structure
 The OSAL layer must include a file named pte_osal.h. This file must include pte_generic_osal.h as well as the platform specific header file (e.g. dspbios_osal.h).
