@@ -1,4 +1,3 @@
-## PTE Users Guide
 
 Since PTE is designed to be cross platform, and embedded OS's vary widely in their build methodology, there is no "high level" build structure included.  Rather, each port is responsible for providing this.  The sections below describe using PTE for a specific platform.
 
