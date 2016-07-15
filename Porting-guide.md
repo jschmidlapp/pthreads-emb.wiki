@@ -72,9 +72,6 @@ In order to implement deferred cancellation, a “cancellable” pend (OsSemapho
 
         sleep for small amount of time`
 
-For instance, if the target OS supports TLS but only allows a single TLS value, this single value could contain a pointer to a structure that contains multiple TLS values. The PTE distribution includes a helper file to implement this functionality (/platform/helper/tls-helper.c). See the DSP/BIOS port for an example of using tls-helper.c.
-
-
 ## Mutexes
 Mutexes are only included as an optimization as some OS's mutex operation is much faster than semaphore operations. If the target OS does not support mutexes, they can easily be implemented using semaphores.
 
